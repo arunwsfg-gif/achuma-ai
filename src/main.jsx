@@ -585,9 +585,7 @@ function App() {
                   </div>
                   
 <div style={sectionStyle}>
-  <h3>✦ Final Output</h3>
-
-  <label style={smallLabel}>Video Preview</label>
+ <label style={smallLabel}>Video Preview</label>
   <p>
     Generated video preview will appear here after AI backend connection.
   </p>
