@@ -584,12 +584,13 @@ function App() {
                     </select>
                   </div>
                   
-                  
-                  <div style={sectionStyle}>
-  <h3><Sparkles size={19} /> Final Output</h3>
+<div style={sectionStyle}>
+  <h3>✦ Final Output</h3>
 
   <label style={smallLabel}>Video Preview</label>
-  <p>Generated video preview will appear here after backend connection.</p>
+  <p>
+    Generated video preview will appear here after AI backend connection.
+  </p>
 
   <button
     type="button"
@@ -597,7 +598,7 @@ function App() {
     onClick={generateVideo}
     style={{ width: '100%', marginTop: '15px' }}
   >
-    <Sparkles size={18} /> Confirm & Generate
+    ✦ Confirm &amp; Generate
   </button>
 
   <button
@@ -606,7 +607,7 @@ function App() {
     onClick={downloadNotice}
     style={{ width: '100%', marginTop: '10px' }}
   >
-    <Download size={18} /> Download Video
+    Download Video
   </button>
 
   <button
@@ -615,7 +616,7 @@ function App() {
     onClick={downloadNotice}
     style={{ width: '100%', marginTop: '10px' }}
   >
-    <Download size={18} /> Download With Sound
+    Download With Sound
   </button>
 
   <button
@@ -624,7 +625,7 @@ function App() {
     onClick={downloadNotice}
     style={{ width: '100%', marginTop: '10px' }}
   >
-    <Download size={18} /> Download Without Sound
+    Download Without Sound
   </button>
 </div>
 </>
@@ -636,13 +637,7 @@ function App() {
 </section>
 )}
 
-<footer>
-  © 2026 ACHUMA AI <span>BUILT FOR BOLD IDEAS ✦</span>
-</footer>
-</main>
-</div>
-);
-}
-
-createRoot(document.getElementById('root')).render(<App />);
-
+                  
+                  
+                    
+  
