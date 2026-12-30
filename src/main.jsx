@@ -3,7 +3,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   Sparkles, Image, Video, Users, UserRound,
-  Shirt, Layers3, Box, ArrowLeft
+  Shirt, Layers3, Box, ArrowLeft, Upload, X
 } from 'lucide-react';
 import './style.css';
 
@@ -19,25 +19,118 @@ const tools = [
 ];
 
 function App() {
-  
   const [active, setActive] = React.useState('Overview');
   const [prompt, setPrompt] = React.useState('');
-React.useEffect(() => {
-  const handleBack = () => {
-    if (active !== 'Overview') {
+  const [sourceFile, setSourceFile] = React.useState(null);
+  const [referenceFile, setReferenceFile] = React.useState(null);
+  const [mode, setMode] = React.useState('Photo');
+
+  const selectedTool = tools.find(t => t[0] === active);
+
+  React.useEffect(() => {
+    const handleBack = () => setActive('Overview');
+    window.addEventListener('popstate', handleBack);
+    return () => window.removeEventListener('popstate', handleBack);
+  }, []);
+
+  function openStudio(name) {
+    window.history.pushState({ achumaStudio: true }, '', '#studio');
+    setActive(name);
+    setPrompt('');
+    setSourceFile(null);
+    setReferenceFile(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function goOverview() {
+    if (window.history.state?.achumaStudio) {
+      window.history.back();
+    } else {
       setActive('Overview');
+    }
+  }
+
+  const configs = {
+    'AI Image Studio': {
+      source: 'Reference Image (Optional)',
+      sourceAccept: 'image/*',
+      reference: null
+    },
+    'AI Video Studio': {
+      source: 'Upload Image or Video',
+      sourceAccept: 'image/*,video/*',
+      reference: null
+    },
+    'Face Swap Studio': {
+      source: 'Original Photo or Video',
+      sourceAccept: 'image/*,video/*',
+      reference: 'Reference Face Photo',
+      referenceAccept: 'image/*',
+      modes: true
+    },
+    'Character Change': {
+      source: 'Original Photo or Video',
+      sourceAccept: 'image/*,video/*',
+      reference: 'Reference Character Image',
+      referenceAccept: 'image/*',
+      modes: true
+    },
+    'Character Swap': {
+      source: 'Original Photo or Video',
+      sourceAccept: 'image/*,video/*',
+      reference: 'Replacement Character Image',
+      referenceAccept: 'image/*',
+      modes: true
+    },
+    'Dress Change': {
+      source: 'Original Photo',
+      sourceAccept: 'image/*',
+      reference: 'Dress Reference Image',
+      referenceAccept: 'image/*'
+    },
+    'Background Studio': {
+      source: 'Original Photo or Video',
+      sourceAccept: 'image/*,video/*',
+      reference: 'New Background Image',
+      referenceAccept: 'image/*'
+    },
+    'Blender 3D Studio': {
+      source: 'Upload 3D Model / Project',
+      sourceAccept: '.blend,.obj,.fbx,.glb,.gltf,.stl,.ply',
+      reference: null
     }
   };
 
-  window.addEventListener('popstate', handleBack);
-  return () => window.removeEventListener('popstate', handleBack);
-}, [active]);
-  const selectedTool = tools.find(t => t[0] === active);
+  const config = configs[active];
 
-  function openStudio(name) {
-  window.history.pushState({ achumaStudio: true }, '', '#studio');
-  setActive(name);
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  function UploadBox({ title, file, setFile, accept }) {
+    return (
+      <div className="upload-box">
+        <label>{title}</label>
+        <label className="upload-control">
+          <Upload size={22}/>
+          <span>{file ? file.name : 'Choose file to upload'}</span>
+          <input
+            type="file"
+            accept={accept}
+            onChange={e => setFile(e.target.files?.[0] || null)}
+          />
+        </label>
+        {file && (
+          <div className="file-preview">
+            {file.type.startsWith('image/') && (
+              <img src={URL.createObjectURL(file)} alt="Uploaded preview"/>
+            )}
+            {file.type.startsWith('video/') && (
+              <video src={URL.createObjectURL(file)} controls/>
+            )}
+            <button type="button" onClick={() => setFile(null)}>
+              <X size={16}/> Remove
+            </button>
+          </div>
+        )}
+      </div>
+    );
   }
 
   return (
@@ -49,7 +142,7 @@ React.useEffect(() => {
         </div>
         <label>WORKSPACE</label>
         <button className={active === 'Overview' ? 'nav on' : 'nav'}
-          onClick={() => setActive('Overview')}>◈　Overview</button>
+          onClick={goOverview}>◈　Overview</button>
         {tools.map(([name]) => (
           <button key={name}
             className={active === name ? 'nav on' : 'nav'}
@@ -99,18 +192,53 @@ React.useEffect(() => {
           </>
         ) : (
           <section className="quick">
-            <button className="nav" onClick={() => setActive('Overview')}>
+            <button className="nav" onClick={goOverview}>
               <ArrowLeft size={18}/> Back to Overview
             </button>
             <label>ACHUMA CREATIVE WORKSPACE</label>
             <h2>{selectedTool ? selectedTool[0] : active}</h2>
             <p>{selectedTool ? selectedTool[1] : 'Your creative workspace'}</p>
+
+            {config?.modes && (
+              <div className="mode-select">
+                <label>WORKFLOW</label>
+                <div>
+                  <button type="button"
+                    className={mode === 'Photo' ? 'primary' : 'nav'}
+                    onClick={() => setMode('Photo')}>Photo</button>
+                  <button type="button"
+                    className={mode === 'Video' ? 'primary' : 'nav'}
+                    onClick={() => setMode('Video')}>Video</button>
+                </div>
+              </div>
+            )}
+
             <div className="entry">
+              {config?.source && (
+                <UploadBox
+                  title={config.source}
+                  file={sourceFile}
+                  setFile={setSourceFile}
+                  accept={config.sourceAccept}
+                />
+              )}
+
+              {config?.reference && (
+                <UploadBox
+                  title={config.reference}
+                  file={referenceFile}
+                  setFile={setReferenceFile}
+                  accept={config.referenceAccept}
+                />
+              )}
+
+              <label>CREATIVE PROMPT</label>
               <textarea
                 value={prompt}
                 onChange={e => setPrompt(e.target.value)}
                 placeholder="Describe what you want to create..."
               />
+              <p>Upload your files and describe the changes you want.</p>
               <p>AI model connection is required to generate real output.</p>
             </div>
           </section>
@@ -123,4 +251,3 @@ React.useEffect(() => {
 }
 
 createRoot(document.getElementById('root')).render(<App />);
-
