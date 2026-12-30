@@ -584,4 +584,66 @@ function App() {
                     </select>
                   </div>
 
-                  {/* FINAL OUTPUT */}
+                  
+{/* FINAL OUTPUT */}
+<div style={sectionStyle}>
+  <h3><Sparkles size={19} /> Final Output</h3>
+
+  <label style={smallLabel}>Video Preview</label>
+  <p>Generated video preview will appear here after backend connection.</p>
+
+  <button
+    type="button"
+    className="primary"
+    onClick={generateVideo}
+    style={{ width: '100%', marginTop: '15px' }}
+  >
+    <Sparkles size={18} /> Confirm & Generate
+  </button>
+
+  <button
+    type="button"
+    className="nav"
+    onClick={downloadNotice}
+    style={{ width: '100%', marginTop: '10px' }}
+  >
+    <Download size={18} /> Download Video
+  </button>
+
+  <button
+    type="button"
+    className="nav"
+    onClick={downloadNotice}
+    style={{ width: '100%', marginTop: '10px' }}
+  >
+    <Download size={18} /> Download With Sound
+  </button>
+
+  <button
+    type="button"
+    className="nav"
+    onClick={downloadNotice}
+    style={{ width: '100%', marginTop: '10px' }}
+  >
+    <Download size={18} /> Download Without Sound
+  </button>
+</div>
+</>
+)}
+
+<p>Upload your files and confirm them before continuing.</p>
+<p>Real AI generation requires an AI model connection.</p>
+</div>
+</section>
+)}
+
+<footer>
+  © 2026 ACHUMA AI <span>BUILT FOR BOLD IDEAS ✦</span>
+</footer>
+</main>
+</div>
+);
+}
+
+createRoot(document.getElementById('root')).render(<App />);
+
