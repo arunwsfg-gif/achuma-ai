@@ -3,7 +3,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   Sparkles, Image, Video, Users, UserRound,
-  Shirt, Layers3, Box, ArrowLeft, Upload, X
+  Shirt, Layers3, Box, ArrowLeft, Upload, X, Check
 } from 'lucide-react';
 import './style.css';
 
@@ -18,7 +18,30 @@ const tools = [
   ['Blender 3D Studio', 'Create and manage 3D projects', Box, '3D']
 ];
 
-function UploadBox({ title, file, setFile, accept, preview3DUrl }) {
+function UploadBox({ title, file, setFile, accept }) {
+  const [confirmed, setConfirmed] = React.useState(false);
+
+  const previewUrl = React.useMemo(
+    () => file ? URL.createObjectURL(file) : null,
+    [file]
+  );
+
+  React.useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
+
+  function chooseFile(e) {
+    setFile(e.target.files?.[0] || null);
+    setConfirmed(false);
+  }
+
+  function removeFile() {
+    setFile(null);
+    setConfirmed(false);
+  }
+
   return (
     <div className="upload-box">
       <label>{title}</label>
@@ -26,41 +49,37 @@ function UploadBox({ title, file, setFile, accept, preview3DUrl }) {
       <label className="upload-control">
         <Upload size={22} />
         <span>{file ? file.name : 'Choose file to upload'}</span>
-        <input
-          type="file"
-          accept={accept}
-          onChange={e => setFile(e.target.files?.[0] || null)}
-        />
+        <input type="file" accept={accept} onChange={chooseFile} />
       </label>
 
       {file && (
         <div className="file-preview">
           {file.type.startsWith('image/') && (
-            <img src={URL.createObjectURL(file)} alt="Uploaded preview" />
+            <img src={previewUrl} alt="Uploaded preview" />
           )}
 
           {file.type.startsWith('video/') && (
-            <video src={URL.createObjectURL(file)} controls />
+            <video src={previewUrl} controls />
           )}
 
-          {/\.(glb|gltf)$/i.test(file.name) && preview3DUrl && (
-            <model-viewer
-              src={preview3DUrl}
-              camera-controls
-              auto-rotate
-              shadow-intensity="1"
-              style={{
-                width: '100%',
-                height: '280px',
-                background: '#100b17',
-                borderRadius: '12px'
-              }}
-            />
-          )}
+          <div className="upload-actions">
+            <button
+              type="button"
+              className="primary"
+              onClick={() => setConfirmed(true)}
+            >
+              <Check size={17} />
+              {confirmed ? 'Confirmed' : 'OK - Confirm Upload'}
+            </button>
 
-          <button type="button" onClick={() => setFile(null)}>
-            <X size={16} /> Remove
-          </button>
+            <button type="button" className="nav" onClick={removeFile}>
+              <X size={16} /> Remove
+            </button>
+          </div>
+
+          {confirmed && (
+            <p className="success-message">✓ Upload confirmed successfully</p>
+          )}
         </div>
       )}
     </div>
@@ -76,50 +95,18 @@ function App() {
 
   const selectedTool = tools.find(t => t[0] === active);
 
-  const modelUrl = React.useMemo(() => {
-    if (active !== 'Blender 3D Studio' || !sourceFile) return null;
-    return URL.createObjectURL(sourceFile);
-  }, [active, sourceFile]);
-
   React.useEffect(() => {
-    return () => {
-      if (modelUrl) URL.revokeObjectURL(modelUrl);
-    };
-  }, [modelUrl]);
-
-  React.useEffect(() => {
-    if (document.querySelector('script[data-model-viewer]')) return;
-
-    const script = document.createElement('script');
-    script.type = 'module';
-    script.dataset.modelViewer = 'true';
-    script.src =
-      'https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js';
-
-    document.head.appendChild(script);
-  }, []);
-
-  React.useEffect(() => {
-    const handleBack = () => {
-      setActive('Overview');
-    };
-
+    const handleBack = () => setActive('Overview');
     window.addEventListener('popstate', handleBack);
     return () => window.removeEventListener('popstate', handleBack);
   }, []);
 
   function openStudio(name) {
-    if (active === 'Overview') {
-      window.history.pushState({ achumaStudio: true }, '', '#studio');
-    } else {
-      window.history.replaceState({ achumaStudio: true }, '', '#studio');
-    }
-
+    window.history.pushState({ achumaStudio: true }, '', '#studio');
     setActive(name);
     setPrompt('');
     setSourceFile(null);
     setReferenceFile(null);
-    setMode('Photo');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -186,10 +173,7 @@ function App() {
       <aside>
         <div className="logo">
           <span>✦</span>
-          <div>
-            <b>ACHUMA</b>
-            <small>AI CREATIVE STUDIO</small>
-          </div>
+          <div><b>ACHUMA</b><small>AI CREATIVE STUDIO</small></div>
         </div>
 
         <label>WORKSPACE</label>
@@ -221,26 +205,12 @@ function App() {
         {active === 'Overview' ? (
           <>
             <section className="hero">
-              <div className="eyebrow">
-                ✦ YOUR AI-POWERED CREATIVE SPACE
-              </div>
-
-              <h1>
-                Make imagination<br />
-                <em>look extraordinary.</em>
-              </h1>
-
-              <p>
-                One studio for images, videos, characters and cinematic ideas.
-              </p>
-
-              <button
-                className="primary"
-                onClick={() => openStudio('AI Image Studio')}
-              >
+              <div className="eyebrow">✦ YOUR AI-POWERED CREATIVE SPACE</div>
+              <h1>Make imagination<br /><em>look extraordinary.</em></h1>
+              <p>One studio for images, videos, characters and cinematic ideas.</p>
+              <button className="primary" onClick={() => openStudio('AI Image Studio')}>
                 ✧　Start creating　↗
               </button>
-
               <div className="orb">✦</div>
             </section>
 
@@ -255,15 +225,8 @@ function App() {
 
             <div className="grid">
               {tools.map(([name, desc, Icon, tag]) => (
-                <button
-                  key={name}
-                  className="tool"
-                  onClick={() => openStudio(name)}
-                >
-                  <div className="tooltop">
-                    <Icon />
-                    <small>{tag}</small>
-                  </div>
+                <button key={name} className="tool" onClick={() => openStudio(name)}>
+                  <div className="tooltop"><Icon /><small>{tag}</small></div>
                   <h3>{name}</h3>
                   <p>{desc}</p>
                   <div className="open">Open studio　↗</div>
@@ -278,11 +241,8 @@ function App() {
             </button>
 
             <label>ACHUMA CREATIVE WORKSPACE</label>
-
             <h2>{selectedTool ? selectedTool[0] : active}</h2>
-            <p>
-              {selectedTool ? selectedTool[1] : 'Your creative workspace'}
-            </p>
+            <p>{selectedTool ? selectedTool[1] : 'Your creative workspace'}</p>
 
             {config?.modes && (
               <div className="mode-select">
@@ -295,7 +255,6 @@ function App() {
                   >
                     Photo
                   </button>
-
                   <button
                     type="button"
                     className={mode === 'Video' ? 'primary' : 'nav'}
@@ -314,9 +273,6 @@ function App() {
                   file={sourceFile}
                   setFile={setSourceFile}
                   accept={config.sourceAccept}
-                  preview3DUrl={
-                    active === 'Blender 3D Studio' ? modelUrl : null
-                  }
                 />
               )}
 
@@ -341,24 +297,20 @@ function App() {
               )}
 
               <label>CREATIVE PROMPT</label>
-
               <textarea
                 value={prompt}
                 onChange={e => setPrompt(e.target.value)}
                 placeholder="Describe what you want to create..."
               />
 
-              <p>Upload your files and describe the changes you want.</p>
-              <p>
-                AI model connection is required to generate real output.
-              </p>
+              <p>Upload your files and confirm them before continuing.</p>
+              <p>AI model connection is required to generate real output.</p>
             </div>
           </section>
         )}
 
         <footer>
-          © 2026 ACHUMA AI
-          <span>BUILT FOR BOLD IDEAS ✦</span>
+          © 2026 ACHUMA AI <span>BUILT FOR BOLD IDEAS ✦</span>
         </footer>
       </main>
     </div>
