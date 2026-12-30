@@ -231,7 +231,16 @@ function App() {
                   accept={config.referenceAccept}
                 />
               )}
-
+{active === 'Blender 3D Studio' && (
+  <a
+    className="primary blender-link"
+    href="https://www.blender.org/"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    <Box size={18} /> Open Blender 3D Studio ↗
+  </a>
+)}
               <label>CREATIVE PROMPT</label>
               <textarea
                 value={prompt}
