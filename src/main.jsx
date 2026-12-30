@@ -19,9 +19,19 @@ const tools = [
 ];
 
 function App() {
+  
   const [active, setActive] = React.useState('Overview');
   const [prompt, setPrompt] = React.useState('');
+React.useEffect(() => {
+  const handleBack = () => {
+    if (active !== 'Overview') {
+      setActive('Overview');
+    }
+  };
 
+  window.addEventListener('popstate', handleBack);
+  return () => window.removeEventListener('popstate', handleBack);
+}, [active]);
   const selectedTool = tools.find(t => t[0] === active);
 
   function openStudio(name) {
