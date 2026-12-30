@@ -24,7 +24,26 @@ function App() {
   const [sourceFile, setSourceFile] = React.useState(null);
   const [referenceFile, setReferenceFile] = React.useState(null);
   const [mode, setMode] = React.useState('Photo');
+const modelUrl = React.useMemo(() => {
+  if (active !== 'Blender 3D Studio' || !sourceFile) return null;
+  return URL.createObjectURL(sourceFile);
+}, [active, sourceFile]);
 
+React.useEffect(() => {
+  return () => {
+    if (modelUrl) URL.revokeObjectURL(modelUrl);
+  };
+}, [modelUrl]);
+
+React.useEffect(() => {
+  if (document.querySelector('script[data-model-viewer]')) return;
+
+  const script = document.createElement('script');
+  script.type = 'module';
+  script.dataset.modelViewer = 'true';
+  script.src = 'https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js';
+  document.head.appendChild(script);
+}, []);
   const selectedTool = tools.find(t => t[0] === active);
 
   React.useEffect(() => {
@@ -103,7 +122,21 @@ function App() {
 
   const config = configs[active];
 
-  function UploadBox({ title, file, setFile, accept }) {
+  function UploadBox({ title, file, setFile, accept, preview3DUrl}) {
+    {/\.(glb|gltf)$/i.test(file.name) && preview3DUrl && (
+  <model-viewer
+    src={preview3DUrl}
+    camera-controls
+    auto-rotate
+    shadow-intensity="1"
+    style={{
+      width: '100%',
+      height: '280px',
+      background: '#100b17',
+      borderRadius: '12px'
+    }}
+  />
+)}
     return (
       <div className="upload-box">
         <label>{title}</label>
@@ -220,6 +253,7 @@ function App() {
                   file={sourceFile}
                   setFile={setSourceFile}
                   accept={config.sourceAccept}
+                  preview3DUrl={active === 'Blender 3D Studio' ? modelUrl : null}
                 />
               )}
 
