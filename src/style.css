@@ -71,3 +71,10 @@
     height: 190px;
   }
 }
+.blender-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  width: fit-content;
+}
