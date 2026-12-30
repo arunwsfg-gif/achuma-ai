@@ -35,8 +35,9 @@ React.useEffect(() => {
   const selectedTool = tools.find(t => t[0] === active);
 
   function openStudio(name) {
-    setActive(name);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.history.pushState({ achumaStudio: true }, '', '#studio');
+  setActive(name);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   return (
