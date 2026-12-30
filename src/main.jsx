@@ -583,8 +583,7 @@ function App() {
                       <option>Ultra</option>
                     </select>
                   </div>
-                  
-<div style={sectionStyle}>
+                  <div style={sectionStyle}>
   <h3><Sparkles size={19} /> Final Output</h3>
 
   <label style={smallLabel}>Video Preview</label>
