@@ -192,22 +192,43 @@ function App() {
     fontWeight: '600'
   };
 
-  function openStudio(name) {
-    setActive(name);
-    setMode('Photo');
-    setSource(null);
-    setReference(null);
-    setPrompt('');
-    setDialogue('');
-    setVoiceFile(null);
-    setMusicFile(null);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
+  
+function openStudio(name) {
+  window.history.pushState({ achumaStudio: true }, '');
 
-  function back() {
+  setActive(name);
+  setMode('Photo');
+  setSource(null);
+  setReference(null);
+  setPrompt('');
+  setDialogue('');
+  setVoiceFile(null);
+  setMusicFile(null);
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function back() {
+  if (window.history.state?.achumaStudio) {
+    window.history.back();
+  } else {
     setActive('Overview');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
+}
+
+React.useEffect(() => {
+  const handleBack = () => {
+    setActive('Overview');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  window.addEventListener('popstate', handleBack);
+
+  return () => {
+    window.removeEventListener('popstate', handleBack);
+  };
+}, []);
+
 
   function generate() {
     alert('Your settings are ready. Real AI generation requires connecting an AI backend/API.');
