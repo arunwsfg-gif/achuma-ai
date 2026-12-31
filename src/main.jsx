@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useMemo } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
@@ -22,10 +23,88 @@ const voices = {
   Children: ['Child Voice 1', 'Child Voice 2'],
   Woman: ['Natural Woman', 'Young Woman', 'Aged Woman', 'Young Girl'],
   Man: ['Natural Man', 'Young Man', 'Old Man'],
-  Animals: ['Dog', 'Cat', 'Lion', 'Elephant', 'Monkey', 'Bird', 'Horse', 'Cow', 'Tiger', 'Wolf', 'Snake', 'Fantasy Creature']
+  Animals: [
+    'Dog', 'Cat', 'Lion', 'Elephant', 'Monkey', 'Bird',
+    'Horse', 'Cow', 'Tiger', 'Wolf', 'Snake', 'Fantasy Creature'
+  ]
+};
+
+const configs = {
+  'AI Image Studio': {
+    source: 'Reference Image (Optional)',
+    accept: 'image/*'
+  },
+  'AI Video Studio': {
+    source: 'Upload Image or Video',
+    accept: 'image/*,video/*'
+  },
+  'Face Swap Studio': {
+    source: 'Original Photo or Video',
+    accept: 'image/*,video/*',
+    reference: 'Reference Face Image',
+    referenceAccept: 'image/*',
+    modes: true
+  },
+  'Character Change': {
+    source: 'Original Photo or Video',
+    accept: 'image/*,video/*',
+    reference: 'Reference Character Image',
+    referenceAccept: 'image/*',
+    modes: true
+  },
+  'Character Swap': {
+    source: 'Original Photo or Video',
+    accept: 'image/*,video/*',
+    reference: 'Replacement Character Image',
+    referenceAccept: 'image/*',
+    modes: true
+  },
+  'Dress Change': {
+    source: 'Original Photo',
+    accept: 'image/*',
+    reference: 'Dress Reference Image',
+    referenceAccept: 'image/*'
+  },
+  'Background Studio': {
+    source: 'Original Photo or Video',
+    accept: 'image/*,video/*',
+    reference: 'New Background Image',
+    referenceAccept: 'image/*'
+  },
+  'Blender 3D Studio': {
+    source: 'Upload 3D Model',
+    accept: '.glb,.gltf,.obj,.fbx,.stl,.ply,.blend'
+  }
+};
+
+const fieldStyle = {
+  width: '100%',
+  padding: '12px',
+  marginTop: '8px',
+  marginBottom: '14px',
+  borderRadius: '10px',
+  border: '1px solid #51406b',
+  background: '#171321',
+  color: 'white',
+  fontSize: '14px'
+};
+
+const sectionStyle = {
+  marginTop: '24px',
+  padding: '18px',
+  border: '1px solid #51406b',
+  borderRadius: '14px',
+  background: 'rgba(30,22,43,.65)'
+};
+
+const labelStyle = {
+  display: 'block',
+  marginTop: '12px',
+  fontWeight: '600'
 };
 
 function UploadBox({ title, file, setFile, accept }) {
+  const [description, setDescription] = useState('');
   const [confirmed, setConfirmed] = useState(false);
 
   const preview = useMemo(
@@ -39,51 +118,123 @@ function UploadBox({ title, file, setFile, accept }) {
     };
   }, [preview]);
 
+  const isImage = file?.type?.startsWith('image/');
+  const isVideo = file?.type?.startsWith('video/');
+  const extension = file?.name?.split('.').pop()?.toLowerCase();
+  const is3D = ['glb', 'gltf', 'obj', 'fbx', 'stl', 'ply', 'blend'].includes(extension);
+
+  function removeFile() {
+    setFile(null);
+    setDescription('');
+    setConfirmed(false);
+  }
+
   return (
     <div className="upload-box">
       <label>{title}</label>
+
       <label className="upload-control">
         <Upload size={20} />
-        <span>{file ? file.name : 'Choose file'}</span>
+        <span>{file ? file.name : 'Choose file to upload'}</span>
         <input
           type="file"
           accept={accept}
           onChange={e => {
             setFile(e.target.files?.[0] || null);
             setConfirmed(false);
+            setDescription('');
           }}
         />
       </label>
 
-      {file && (
-        <div className="file-preview">
-          {file.type.startsWith('image/') && (
-            <img src={preview} alt="Preview" />
-          )}
-          {file.type.startsWith('video/') && (
-            <video src={preview} controls />
-          )}
-          <button
-            type="button"
-            className="primary"
-            onClick={() => setConfirmed(true)}
-          >
-            <Check size={16} />
-            {confirmed ? 'Confirmed' : 'OK - Confirm Upload'}
-          </button>
-          <button
-            type="button"
-            className="nav"
-            onClick={() => {
-              setFile(null);
-              setConfirmed(false);
-            }}
-          >
-            <X size={16} /> Remove
-          </button>
-          {confirmed && <p>✓ Upload confirmed</p>}
-        </div>
-      )}
+      <label style={labelStyle}>Creative Description</label>
+      <textarea
+        value={description}
+        onChange={e => {
+          setDescription(e.target.value);
+          setConfirmed(false);
+        }}
+        placeholder="Describe what you want to create..."
+        style={{ width: '100%', minHeight: '90px' }}
+      />
+
+      <div style={sectionStyle}>
+        <h3>Preview Box</h3>
+
+        {!file && <p>Your uploaded file preview will appear here.</p>}
+
+        {file && isImage && (
+          <img
+            src={preview}
+            alt="Uploaded preview"
+            style={{ width: '100%', borderRadius: '12px' }}
+          />
+        )}
+
+        {file && isVideo && (
+          <video
+            src={preview}
+            controls
+            style={{ width: '100%', borderRadius: '12px' }}
+          />
+        )}
+
+        {file && is3D && (
+          <>
+            <p>3D Model: {file.name}</p>
+            {['glb', 'gltf'].includes(extension) ? (
+              <model-viewer
+                src={preview}
+                camera-controls
+                auto-rotate
+                shadow-intensity="1"
+                style={{
+                  width: '100%',
+                  height: '320px',
+                  background: '#171321',
+                  borderRadius: '12px'
+                }}
+              />
+            ) : (
+              <p>
+                இந்த file தேர்வு செய்யப்பட்டுள்ளது.
+                3D preview-க்கு GLB அல்லது GLTF format-ஆக export செய்யுங்கள்.
+              </p>
+            )}
+            <p>File size: {(file.size / 1024 / 1024).toFixed(2)} MB</p>
+          </>
+        )}
+
+        {file && !isImage && !isVideo && !is3D && (
+          <p>{file.name}</p>
+        )}
+
+        <button
+          type="button"
+          className="primary"
+          disabled={!file}
+          style={{ width: '100%', marginTop: '15px' }}
+          onClick={() => setConfirmed(true)}
+        >
+          <Check size={17} />
+          Confirm Upload & Description
+        </button>
+
+        {confirmed && (
+          <p className="success-message">
+            ✓ Upload and description confirmed.
+          </p>
+        )}
+
+        <button
+          type="button"
+          className="nav"
+          onClick={removeFile}
+          style={{ width: '100%', marginTop: '10px' }}
+        >
+          <X size={16} /> Remove
+        </button>
+      </div>
     </div>
   );
 }
@@ -91,6 +242,7 @@ function UploadBox({ title, file, setFile, accept }) {
 function App() {
   const [active, setActive] = useState('Overview');
   const [mode, setMode] = useState('Photo');
+
   const [source, setSource] = useState(null);
   const [reference, setReference] = useState(null);
   const [prompt, setPrompt] = useState('');
@@ -115,127 +267,67 @@ function App() {
   const [quality, setQuality] = useState('High');
 
   const selected = tools.find(item => item[0] === active);
-
-  const configs = {
-    'AI Image Studio': {
-      source: 'Reference Image (Optional)',
-      accept: 'image/*'
-    },
-    'AI Video Studio': {
-      source: 'Upload Image or Video',
-      accept: 'image/*,video/*'
-    },
-    'Face Swap Studio': {
-      source: 'Original Photo or Video',
-      accept: 'image/*,video/*',
-      reference: 'Reference Face Image',
-      referenceAccept: 'image/*',
-      modes: true
-    },
-    'Character Change': {
-      source: 'Original Photo or Video',
-      accept: 'image/*,video/*',
-      reference: 'Reference Character Image',
-      referenceAccept: 'image/*',
-      modes: true
-    },
-    'Character Swap': {
-      source: 'Original Photo or Video',
-      accept: 'image/*,video/*',
-      reference: 'Replacement Character Image',
-      referenceAccept: 'image/*',
-      modes: true
-    },
-    'Dress Change': {
-      source: 'Original Photo',
-      accept: 'image/*',
-      reference: 'Dress Reference Image',
-      referenceAccept: 'image/*'
-    },
-    'Background Studio': {
-      source: 'Original Photo or Video',
-      accept: 'image/*,video/*',
-      reference: 'New Background Image',
-      referenceAccept: 'image/*'
-    },
-    'Blender 3D Studio': {
-      source: 'Upload 3D Model',
-      accept: '.blend,.obj,.fbx,.glb,.gltf,.stl,.ply'
-    }
-  };
-
   const config = configs[active];
 
-  const field = {
-    width: '100%',
-    padding: '12px',
-    marginTop: '8px',
-    marginBottom: '14px',
-    borderRadius: '10px',
-    border: '1px solid #51406b',
-    background: '#171321',
-    color: 'white',
-    fontSize: '14px'
-  };
+  // Load 3D model viewer
+  useEffect(() => {
+    if (document.querySelector('script[data-achuma-model-viewer]')) return;
 
-  const section = {
-    marginTop: '24px',
-    padding: '18px',
-    border: '1px solid #51406b',
-    borderRadius: '14px',
-    background: 'rgba(30,22,43,.65)'
-  };
+    const script = document.createElement('script');
+    script.type = 'module';
+    script.src =
+      'https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js';
+    script.dataset.achumaModelViewer = 'true';
+    document.head.appendChild(script);
+  }, []);
 
-  const labelStyle = {
-    display: 'block',
-    marginTop: '12px',
-    fontWeight: '600'
-  };
+  // Android / browser back button
+  useEffect(() => {
+    const handleBack = () => {
+      setActive('Overview');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
 
-  
-function openStudio(name) {
-  window.history.pushState({ achumaStudio: true }, '');
+    window.addEventListener('popstate', handleBack);
+    return () => window.removeEventListener('popstate', handleBack);
+  }, []);
 
-  setActive(name);
-  setMode('Photo');
-  setSource(null);
-  setReference(null);
-  setPrompt('');
-  setDialogue('');
-  setVoiceFile(null);
-  setMusicFile(null);
+  function resetStudio() {
+    setMode('Photo');
+    setSource(null);
+    setReference(null);
+    setPrompt('');
+    setDialogue('');
+    setVoiceFile(null);
+    setMusicFile(null);
+  }
 
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-function back() {
-  if (window.history.state?.achumaStudio) {
-    window.history.back();
-  } else {
-    setActive('Overview');
+  function openStudio(name) {
+    window.history.pushState({ achumaStudio: true }, '', '#studio');
+    setActive(name);
+    resetStudio();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
-}
 
-React.useEffect(() => {
-  const handleBack = () => {
-    setActive('Overview');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  window.addEventListener('popstate', handleBack);
-
-  return () => {
-    window.removeEventListener('popstate', handleBack);
-  };
-}, []);
-
+  function back() {
+    if (window.history.state?.achumaStudio) {
+      window.history.back();
+    } else {
+      setActive('Overview');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
 
   function generate() {
-    alert('Your settings are ready. Real AI generation requires connecting an AI backend/API.');
+    alert(
+      'ACHUMA AI: Your settings are ready. Connect an AI backend to generate the actual output.'
+    );
   }
 
   function download() {
-    alert('Video download will be available after AI generation backend connection.');
+    alert(
+      'Download will be available after connecting the AI generation backend.'
+    );
   }
 
   return (
@@ -243,7 +335,10 @@ React.useEffect(() => {
       <aside>
         <div className="logo">
           <span>✦</span>
-          <div><b>ACHUMA</b><small>AI CREATIVE STUDIO</small></div>
+          <div>
+            <b>ACHUMA</b>
+            <small>AI CREATIVE STUDIO</small>
+          </div>
         </div>
 
         <label>WORKSPACE</label>
@@ -275,9 +370,16 @@ React.useEffect(() => {
         {active === 'Overview' ? (
           <>
             <section className="hero">
-              <div className="eyebrow">✦ YOUR AI-POWERED CREATIVE SPACE</div>
-              <h1>Make imagination<br /><em>look extraordinary.</em></h1>
-              <p>One studio for images, videos, characters and cinematic ideas.</p>
+              <div className="eyebrow">
+                ✦ YOUR AI-POWERED CREATIVE SPACE
+              </div>
+              <h1>
+                Make imagination<br />
+                <em>look extraordinary.</em>
+              </h1>
+              <p>
+                One studio for images, videos, characters and cinematic ideas.
+              </p>
               <button
                 className="primary"
                 onClick={() => openStudio('AI Image Studio')}
@@ -376,7 +478,7 @@ React.useEffect(() => {
                 </a>
               )}
 
-              <label>CREATIVE PROMPT</label>
+              <label style={labelStyle}>CREATIVE PROMPT</label>
               <textarea
                 value={prompt}
                 onChange={e => setPrompt(e.target.value)}
@@ -385,7 +487,7 @@ React.useEffect(() => {
 
               {active === 'AI Video Studio' && (
                 <>
-                  <div style={section}>
+                  <div style={sectionStyle}>
                     <h3><Mic size={19} /> Dialogue Settings</h3>
 
                     <label style={labelStyle}>Write your dialogue</label>
@@ -396,105 +498,148 @@ React.useEffect(() => {
                     />
 
                     <label style={labelStyle}>Dialogue Language</label>
-                    <select style={field} value={language}
-                      onChange={e => setLanguage(e.target.value)}>
+                    <select
+                      style={fieldStyle}
+                      value={language}
+                      onChange={e => setLanguage(e.target.value)}
+                    >
                       {['Tamil', 'English', 'Hindi', 'Telugu', 'Malayalam', 'Kannada', 'Other'].map(v =>
                         <option key={v}>{v}</option>
                       )}
                     </select>
 
                     <label style={labelStyle}>Voice Category</label>
-                    <select style={field} value={voiceCategory}
+                    <select
+                      style={fieldStyle}
+                      value={voiceCategory}
                       onChange={e => {
                         setVoiceCategory(e.target.value);
                         setVoice(voices[e.target.value][0]);
-                      }}>
+                      }}
+                    >
                       {Object.keys(voices).map(v =>
                         <option key={v}>{v}</option>
                       )}
                     </select>
 
                     <label style={labelStyle}>Choose Voice</label>
-                    <select style={field} value={voice}
-                      onChange={e => setVoice(e.target.value)}>
+                    <select
+                      style={fieldStyle}
+                      value={voice}
+                      onChange={e => setVoice(e.target.value)}
+                    >
                       {voices[voiceCategory].map(v =>
                         <option key={v}>{v}</option>
                       )}
                     </select>
 
                     <label style={labelStyle}>Voice Emotion</label>
-                    <select style={field} value={emotion}
-                      onChange={e => setEmotion(e.target.value)}>
+                    <select
+                      style={fieldStyle}
+                      value={emotion}
+                      onChange={e => setEmotion(e.target.value)}
+                    >
                       {['Happy', 'Sad', 'Angry', 'Romantic', 'Normal', 'Fear', 'Excited'].map(v =>
                         <option key={v}>{v}</option>
                       )}
                     </select>
 
                     <label style={labelStyle}>
-                      <input type="checkbox" checked={lipSync}
-                        onChange={e => setLipSync(e.target.checked)} />
+                      <input
+                        type="checkbox"
+                        checked={lipSync}
+                        onChange={e => setLipSync(e.target.checked)}
+                      />
                       Enable Lip-sync
                     </label>
 
                     <label style={labelStyle}>Upload Your Own Voice</label>
-                    <input type="file" accept="audio/*" style={field}
-                      onChange={e => setVoiceFile(e.target.files?.[0] || null)} />
+                    <input
+                      type="file"
+                      accept="audio/*"
+                      style={fieldStyle}
+                      onChange={e => setVoiceFile(e.target.files?.[0] || null)}
+                    />
                     {voiceFile && <p>✓ {voiceFile.name}</p>}
                   </div>
 
-                  <div style={section}>
+                  <div style={sectionStyle}>
                     <h3><Music size={19} /> Music Settings</h3>
 
                     <label style={labelStyle}>Background Music</label>
-                    <select style={field} value={musicStyle}
-                      onChange={e => setMusicStyle(e.target.value)}>
+                    <select
+                      style={fieldStyle}
+                      value={musicStyle}
+                      onChange={e => setMusicStyle(e.target.value)}
+                    >
                       {['Romantic', 'Sad', 'Horror', 'Action', 'Mass', 'Cinematic', 'None'].map(v =>
                         <option key={v}>{v}</option>
                       )}
                     </select>
 
                     <label style={labelStyle}>Upload Your Own Music</label>
-                    <input type="file" accept="audio/*" style={field}
-                      onChange={e => setMusicFile(e.target.files?.[0] || null)} />
+                    <input
+                      type="file"
+                      accept="audio/*"
+                      style={fieldStyle}
+                      onChange={e => setMusicFile(e.target.files?.[0] || null)}
+                    />
                     {musicFile && <p>✓ {musicFile.name}</p>}
 
                     <label style={labelStyle}>
                       <Volume2 size={16} /> Music Volume: {musicVolume}%
                     </label>
-                    <input type="range" min="0" max="100"
+                    <input
+                      type="range"
+                      min="0"
+                      max="100"
                       value={musicVolume}
                       onChange={e => setMusicVolume(Number(e.target.value))}
-                      style={{ width: '100%' }} />
+                      style={{ width: '100%' }}
+                    />
 
                     <label style={labelStyle}>
                       <Volume2 size={16} /> Dialogue Volume: {dialogueVolume}%
                     </label>
-                    <input type="range" min="0" max="100"
+                    <input
+                      type="range"
+                      min="0"
+                      max="100"
                       value={dialogueVolume}
                       onChange={e => setDialogueVolume(Number(e.target.value))}
-                      style={{ width: '100%' }} />
+                      style={{ width: '100%' }}
+                    />
 
                     <label style={labelStyle}>
-                      <input type="checkbox" checked={sfx}
-                        onChange={e => setSfx(e.target.checked)} />
+                      <input
+                        type="checkbox"
+                        checked={sfx}
+                        onChange={e => setSfx(e.target.checked)}
+                      />
                       Enable Sound Effects
                     </label>
                   </div>
 
-                  <div style={section}>
+                  <div style={sectionStyle}>
                     <h3><Video size={19} /> Video Settings</h3>
 
                     <label style={labelStyle}>Video Size</label>
-                    <select style={field} value={videoSize}
-                      onChange={e => setVideoSize(e.target.value)}>
+                    <select
+                      style={fieldStyle}
+                      value={videoSize}
+                      onChange={e => setVideoSize(e.target.value)}
+                    >
                       <option>16:9</option>
                       <option>9:16</option>
                       <option>1:1</option>
                     </select>
 
                     <label style={labelStyle}>Resolution</label>
-                    <select style={field} value={resolution}
-                      onChange={e => setResolution(e.target.value)}>
+                    <select
+                      style={fieldStyle}
+                      value={resolution}
+                      onChange={e => setResetResolution(e.target.value)}
+                    >
                       <option>480p</option>
                       <option>720p</option>
                       <option>1080p</option>
@@ -502,48 +647,68 @@ React.useEffect(() => {
                     </select>
 
                     <label style={labelStyle}>Duration</label>
-                    <select style={field} value={duration}
-                      onChange={e => setDuration(e.target.value)}>
+                    <select
+                      style={fieldStyle}
+                      value={duration}
+                      onChange={e => setDuration(e.target.value)}
+                    >
                       {['5', '10', '15', '30', '60'].map(v =>
                         <option key={v} value={v}>{v} Seconds</option>
                       )}
                     </select>
 
                     <label style={labelStyle}>Quality</label>
-                    <select style={field} value={quality}
-                      onChange={e => setQuality(e.target.value)}>
+                    <select
+                      style={fieldStyle}
+                      value={quality}
+                      onChange={e => setQuality(e.target.value)}
+                    >
                       <option>Standard</option>
                       <option>High</option>
                       <option>Ultra</option>
                     </select>
                   </div>
 
-                  <div style={section}>
+                  <div style={sectionStyle}>
                     <h3><Sparkles size={19} /> Final Output</h3>
                     <label style={labelStyle}>Video Preview</label>
-                    <p>Generated video preview will appear here after backend connection.</p>
+                    <p>
+                      Generated video preview will appear here after backend connection.
+                    </p>
 
-                    <button type="button" className="primary"
+                    <button
+                      type="button"
+                      className="primary"
                       onClick={generate}
-                      style={{ width: '100%', marginTop: '15px' }}>
+                      style={{ width: '100%', marginTop: '15px' }}
+                    >
                       <Sparkles size={18} /> Confirm & Generate
                     </button>
 
-                    <button type="button" className="nav"
+                    <button
+                      type="button"
+                      className="nav"
                       onClick={download}
-                      style={{ width: '100%', marginTop: '10px' }}>
+                      style={{ width: '100%', marginTop: '10px' }}
+                    >
                       <Download size={18} /> Download Video
                     </button>
 
-                    <button type="button" className="nav"
+                    <button
+                      type="button"
+                      className="nav"
                       onClick={download}
-                      style={{ width: '100%', marginTop: '10px' }}>
+                      style={{ width: '100%', marginTop: '10px' }}
+                    >
                       <Download size={18} /> Download With Sound
                     </button>
 
-                    <button type="button" className="nav"
+                    <button
+                      type="button"
+                      className="nav"
                       onClick={download}
-                      style={{ width: '100%', marginTop: '10px' }}>
+                      style={{ width: '100%', marginTop: '10px' }}
+                    >
                       <Download size={18} /> Download Without Sound
                     </button>
                   </div>
@@ -565,3 +730,7 @@ React.useEffect(() => {
 }
 
 createRoot(document.getElementById('root')).render(<App />);
+
+                      {['5', '10', '15', '30', '60'].map(v =>
+                        <option key={v} value={v}>{v} Seconds</option>
+                      )}
