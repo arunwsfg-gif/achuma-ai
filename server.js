@@ -1,6 +1,6 @@
-const express = require("express");
-const cors = require("cors");
-const { fal } = require("@fal-ai/client");
+import express from "express";
+import cors from "cors";
+import { fal } from "@fal-ai/client";
 
 const app = express();
 
@@ -11,9 +11,9 @@ fal.config({
   credentials: process.env.FAL_KEY,
 });
 
-app.get("/", (req, res) => {
+app.get("/api/health", (req, res) => {
   res.json({
-    status: "success",
+    success: true,
     message: "ACHUMA AI Backend is running",
   });
 });
@@ -24,12 +24,14 @@ app.post("/api/generate", async (req, res) => {
 
     if (!model || !input) {
       return res.status(400).json({
+        success: false,
         error: "Model and input are required",
       });
     }
 
     if (!process.env.FAL_KEY) {
       return res.status(500).json({
+        success: false,
         error: "FAL_KEY is missing",
       });
     }
@@ -38,13 +40,13 @@ app.post("/api/generate", async (req, res) => {
       input,
       logs: true,
     });
-
-    res.json({
+        res.json({
       success: true,
       result,
     });
+
   } catch (error) {
-    console.error("Generation error:", error);
+    console.error("ACHUMA AI Error:", error);
 
     res.status(500).json({
       success: false,
@@ -52,6 +54,7 @@ app.post("/api/generate", async (req, res) => {
     });
   }
 });
+
 app.listen(process.env.PORT || 3000, "0.0.0.0", () => {
   console.log("ACHUMA AI Backend is running");
 });
