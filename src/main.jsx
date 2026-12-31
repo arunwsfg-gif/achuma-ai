@@ -318,10 +318,53 @@ function App() {
     }
   }
 
-  function generate() {
-    alert(
-      'ACHUMA AI: Your settings are ready. Connect an AI backend to generate the actual output.'
+  async function generate() {
+  if (!prompt.trim()) {
+    alert("Please enter a video description.");
+    return;
+  }
+
+  try {
+    alert("Your video is being generated. Please wait...");
+
+    const response = await fetch(
+      "https://achuma-ai-backend.onrender.com/api/generate",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: "minimax/h3-max/text-to-video",
+          input: {
+            prompt: prompt,
+            duration: 5,
+            resolution: "768P",
+            aspect_ratio: "16:9"
+          }
+        })
+      }
     );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || "Video generation failed");
+    }
+
+    const videoUrl =
+      data.result?.data?.video?.url ||
+      data.result?.video?.url;
+
+    if (!videoUrl) {
+      throw new Error("Video URL not found");
+    }
+
+    window.open(videoUrl, "_blank");
+
+  } catch (error) {
+    alert("Error: " + error.message);
+  }
   }
 
   function download() {
